@@ -1,5 +1,5 @@
 # ====== НАСТРОЙКИ ======
-$ServerUrl = "http://192.168.1.50:8080"   # IP телефона:8080
+$ServerUrl = "http://192.168.1.50:8080"   # IP телефона в домашней Wi-Fi
 $PollSec   = 2
 $UA        = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 # ======================
@@ -81,12 +81,10 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     Log "player started"
 }
 
-# ---- стартовое состояние ----
 $lastId = 0
 if (Test-Path $lastIdFile) { [void][int]::TryParse((Get-Content $lastIdFile), [ref]$lastId) }
 Log "agent started, server=$ServerUrl, lastId=$lastId"
 
-# ---- основной цикл ----
 $fail = 0
 while ($true) {
     try {
@@ -107,7 +105,7 @@ while ($true) {
     } catch {
         if ($fail -eq 0) { Log "poll failed: $($_.Exception.Message)" }
         $fail++
-        if ($fail -ge 15) { $fail = 0 }      # чтобы лог не разрастался
+        if ($fail -ge 15) { $fail = 0 }
     }
     Start-Sleep -Seconds $PollSec
 }
